@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Abendlicht – Zieltracker</title>
+<meta name="theme-color" content="#12142A" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#12142A; --bg-soft:#181B36; --card:#1E2144; --border:#2C2F58;
+    --amber:#F2B84B; --amber-soft:#F2B84B33; --red:#E2604F; --red-soft:#E2604F26;
+    --text:#F4F0E6; --muted:#9497BF; --faint:#5C5F87;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);min-height:100vh;}
+  body{
+    font-family:'Inter',sans-serif; color:var(--text);
+    background:radial-gradient(circle at 50% -10%, #23264A 0%, var(--bg) 55%);
+    padding-bottom:60px;
+  }
+  h1,h2,.serif{font-family:'Fraunces',serif;}
+  .wrap{max-width:480px;margin:0 auto;padding:36px 18px 20px;}
+  .eyebrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase;}
+  .title{font-size:30px;font-weight:500;margin:4px 0 28px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;}
+  .empty{padding:28px;text-align:center;}
+  .empty .serif{font-size:18px;margin-bottom:8px;}
+  .empty p{color:var(--muted);font-size:14px;margin:0 0 18px;}
+  .btn-primary{background:var(--amber);color:#1A1204;border:none;border-radius:10px;padding:12px 16px;font-family:'Inter',sans-serif;font-weight:700;font-size:15px;cursor:pointer;width:100%;}
+  .btn-primary.row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-weight:600;font-size:15px;cursor:pointer;flex:1;font-family:'Inter',sans-serif;}
+  .goal-list{display:flex;flex-direction:column;gap:12px;}
+  .goal-card .top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .goal-name{font-family:'Fraunces',serif;font-size:18px;font-weight:500;cursor:pointer;}
+  .goal-meta{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--muted);font-size:13px;}
+  .streak{display:flex;align-items:center;gap:3px;color:var(--amber);margin-left:8px;font-weight:600;}
+  .icon-btn{background:transparent;border:none;cursor:pointer;padding:6px;border-radius:8px;display:flex;color:var(--muted);}
+  .week-bars{display:flex;gap:5px;margin-top:14px;}
+  .week-bars div{flex:1;height:8px;border-radius:4px;background:var(--bg-soft);border:1px solid var(--border);}
+  .footnote{color:var(--faint);font-size:12px;margin-top:28px;text-align:center;line-height:1.6;}
+  .overlay{position:fixed;inset:0;background:#0A0C1BCC;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;width:min(420px,100%);}
+  .modal h2{font-size:22px;font-weight:600;margin:0;}
+  label.field{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:8px;margin-top:16px;}
+  label.field:first-of-type{margin-top:20px;}
+  input[type=text], input[type=time]{width:100%;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:15px;outline:none;color-scheme:dark;}
+  .modal-actions{display:flex;gap:10px;margin-top:24px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-top:20px;}
+  .cal-head .month{font-weight:600;}
+  .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px;}
+  .wd{text-align:center;color:var(--faint);font-size:11px;font-weight:600;}
+  .day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1px solid var(--border);}
+  .legend{display:flex;gap:16px;margin-top:20px;font-size:13px;color:var(--muted);}
+  .legend span.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;}
+  /* checkin modal */
+  .checkin-overlay{position:fixed;inset:0;background:#0A0C1BEE;display:flex;align-items:center;justify-content:center;z-index:60;padding:20px;}
+  .checkin-inner{text-align:center;max-width:380px;}
+  .checkin-inner .eyebrow{justify-content:center;margin-bottom:10px;}
+  .checkin-inner h1{font-size:26px;font-weight:500;line-height:1.3;margin:0 0 40px;}
+  .orb-wrap{position:relative;display:inline-block;}
+  .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle, #F2B84B55 0%, transparent 70%);animation:pulseGlow 2.4s ease-in-out infinite;}
+  @keyframes pulseGlow{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.12);opacity:1;}}
+  .orb-btn{position:relative;width:140px;height:140px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%, #FFD98A, var(--amber));box-shadow:0 8px 30px #F2B84B4D;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s ease, box-shadow .2s ease;}
+  .orb-btn.pressed{transform:scale(.94);box-shadow:0 0 0 8px #F2B84B33;}
+  .orb-label{font-weight:600;margin-top:16px;font-size:15px;}
+  .no-btn{margin-top:36px;width:56px;height:56px;border-radius:50%;border:2px solid var(--red);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s ease, background .2s ease;}
+  .no-btn.pressed{transform:scale(.92);background:var(--red-soft);}
+  .no-label{color:var(--faint);margin-top:10px;font-size:13px;}
+  .perm-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:13px;color:var(--muted);}
+  .perm-banner button{background:var(--amber);color:#1A1204;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}
+  button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  svg{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ---------- icons (inline SVG, lucide-style) ----------
+const ICON = {
+  check: (s=24,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  x: (s=24,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  plus: (s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  chevL:(s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+  chevR:(s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+  clock:(s=13,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  flame:(s=13,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+  trash:(s=15,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
+  pencil:(s=15,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+  sparkles:(s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>`,
+};
+
+// ---------- storage (real localStorage, since this runs as a hosted PWA) ----------
+const store = {
+  getGoals(){ try{ return JSON.parse(localStorage.getItem('al_goals')||'[]'); }catch{ return []; } },
+  setGoals(g){ localStorage.setItem('al_goals', JSON.stringify(g)); },
+  getCheckins(id){ try{ return JSON.parse(localStorage.getItem('al_checkins_'+id)||'{}'); }catch{ return {}; } },
+  setCheckins(id,data){ localStorage.setItem('al_checkins_'+id, JSON.stringify(data)); },
+  deleteCheckins(id){ localStorage.removeItem('al_checkins_'+id); },
+};
+
+function todayKey(d=new Date()){ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+function nowHM(d=new Date()){ return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+const WEEKDAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+function computeStreak(checkins){
+  let streak=0; let d=new Date();
+  if(!checkins[todayKey(d)]) d.setDate(d.getDate()-1);
+  while(true){ const k=todayKey(d); if(checkins[k]===true){ streak++; d.setDate(d.getDate()-1);} else break; }
+  return streak;
+}
+
+// ---------- state ----------
+let state = { goals: store.getGoals(), checkinsMap:{}, queue:[], editingGoal:null, showForm:false, calendarGoal:null, calCursor:new Date(), notifPermission: (typeof Notification!=='undefined'? Notification.permission : 'unsupported') };
+state.goals.forEach(g=> state.checkinsMap[g.id]=store.getCheckins(g.id));
+
+const answered = {}; // sessionKey -> true, avoids re-queueing same day repeatedly if dismissed via notification
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="eyebrow">${ICON.sparkles(18,'#F2B84B')} Abendlicht</div>
+    <h1 class="title">Deine Ziele</h1>
+    ${renderPermBanner()}
+    ${state.goals.length===0 ? renderEmpty() : renderGoalList()}
+    ${state.goals.length>0 ? `<button class="btn-primary row" id="addGoalBtn">${ICON.plus(18)} Neues Ziel</button>` : ''}
+    <div class="footnote">Der Abendcheck erscheint zuverlässig, solange Abendlicht geöffnet oder im Hintergrund aktiv ist. Bei vollständig geschlossener App kann eine Benachrichtigung je nach Gerät verzögert oder ausbleiben.</div>
+  `;
+  bindListRoot();
+
+  document.getElementById('addGoalBtn')?.addEventListener('click', ()=>{ state.editingGoal=null; state.showForm=true; render(); });
+
+  renderOverlays();
+}
+
+function renderPermBanner(){
+  if (typeof Notification==='undefined') return '';
+  if (state.notifPermission==='granted' || state.notifPermission==='denied') return '';
+  return `<div class="perm-banner"><span>Benachrichtigungen erlauben, damit dein Abendcheck dich zuverlässiger erreicht.</span><button id="permBtn">Erlauben</button></div>`;
+}
+
+function renderEmpty(){
+  return `<div class="card empty">
+    <div class="serif">Noch kein Ziel eingetragen</div>
+    <p>Leg ein Ziel an und wähle eine Uhrzeit, zu der Abendlicht dich abends fragt, ob du es geschafft hast.</p>
+    <button class="btn-primary" id="firstGoalBtn">Erstes Ziel anlegen</button>
+  </div>`;
+}
+
+function renderGoalList(){
+  return `<div class="goal-list">${state.goals.map(g=>renderGoalCard(g)).join('')}</div>`;
+}
+
+function renderGoalCard(goal){
+  const checkins = state.checkinsMap[goal.id] || {};
+  const streak = computeStreak(checkins);
+  const last7 = [];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=todayKey(d); last7.push(checkins[k]); }
+  const bars = last7.map(v=>{
+    let style='';
+    if(v===true) style='background:var(--amber);border:none;';
+    else if(v===false) style='background:var(--red-soft);border:1px solid #E2604F66;';
+    return `<div style="${style}"></div>`;
+  }).join('');
+  return `<div class="card goal-card" data-id="${goal.id}">
+    <div class="top">
+      <div class="goal-open" data-id="${goal.id}" style="flex:1;cursor:pointer;">
+        <div class="goal-name">${escapeHtml(goal.name)}</div>
+        <div class="goal-meta">${ICON.clock(13)} ${goal.time} Uhr ${streak>0?`<span class="streak">${ICON.flame(13)} ${streak} Tage</span>`:''}</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button class="icon-btn goal-edit" data-id="${goal.id}">${ICON.pencil(15)}</button>
+        <button class="icon-btn goal-del" data-id="${goal.id}">${ICON.trash(15)}</button>
+      </div>
+    </div>
+    <div class="week-bars">${bars}</div>
+  </div>`;
+}
+
+function bindListRoot(){
+  document.getElementById('firstGoalBtn')?.addEventListener('click', ()=>{ state.showForm=true; render(); });
+  document.getElementById('permBtn')?.addEventListener('click', requestNotifPermission);
+  document.querySelectorAll('.goal-open').forEach(el=> el.addEventListener('click', ()=>{ state.calendarGoal = state.goals.find(g=>g.id===el.dataset.id); state.calCursor=new Date(); render(); }));
+  document.querySelectorAll('.goal-edit').forEach(el=> el.addEventListener('click', ()=>{ state.editingGoal = state.goals.find(g=>g.id===el.dataset.id); state.showForm=true; render(); }));
+  document.querySelectorAll('.goal-del').forEach(el=> el.addEventListener('click', ()=>{ deleteGoal(el.dataset.id); }));
+}
+
+function escapeHtml(s){ const d=document.createElement('div'); d.innerText=s; return d.innerHTML; }
+
+// ---------- overlays ----------
+function renderOverlays(){
+  let overlayRoot = document.getElementById('overlayRoot');
+  if(!overlayRoot){ overlayRoot = document.createElement('div'); overlayRoot.id='overlayRoot'; document.body.appendChild(overlayRoot); }
+  overlayRoot.innerHTML = '';
+
+  if(state.showForm){ overlayRoot.appendChild(buildFormModal()); }
+  if(state.calendarGoal){ overlayRoot.appendChild(buildCalendarModal()); }
+  if(state.queue.length>0){
+    const goal = state.goals.find(g=>g.id===state.queue[0]);
+    if(goal) overlayRoot.appendChild(buildCheckinModal(goal));
+  }
+}
+
+function buildFormModal(){
+  const overlay = document.createElement('div');
+  overlay.className='overlay';
+  const initial = state.editingGoal;
+  overlay.innerHTML = `<div class="modal">
+    <h2 class="serif">${initial?'Ziel bearbeiten':'Neues Ziel'}</h2>
+    <label class="field">Wie lautet dein Ziel?</label>
+    <input type="text" id="goalName" placeholder="z. B. 10.000 Schritte gehen" value="${initial?escapeHtml(initial.name):''}" />
+    <label class="field">Wann soll Abendlicht dich fragen?</label>
+    <input type="time" id="goalTime" value="${initial?initial.time:'21:00'}" />
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelForm">Abbrechen</button>
+      <button class="btn-primary" id="saveForm" style="flex:1;">Speichern</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click',(e)=>{ if(e.target===overlay){ state.showForm=false; state.editingGoal=null; render(); } });
+  setTimeout(()=>{
+    document.getElementById('cancelForm').addEventListener('click', ()=>{ state.showForm=false; state.editingGoal=null; render(); });
+    document.getElementById('saveForm').addEventListener('click', ()=>{
+      const name = document.getElementById('goalName').value.trim();
+      const time = document.getElementById('goalTime').value || '21:00';
+      if(!name) return;
+      saveGoal(name, time);
+    });
+    document.getElementById('goalName').focus();
+  });
+  return overlay;
+}
+
+function saveGoal(name, time){
+  if(state.editingGoal){
+    state.goals = state.goals.map(g=> g.id===state.editingGoal.id ? {...g, name, time} : g);
+  } else {
+    const ng = { id:uid(), name, time, createdAt:Date.now() };
+    state.goals.push(ng);
+    state.checkinsMap[ng.id] = {};
+  }
+  store.setGoals(state.goals);
+  state.showForm=false; state.editingGoal=null;
+  render();
+}
+
+function deleteGoal(id){
+  state.goals = state.goals.filter(g=>g.id!==id);
+  delete state.checkinsMap[id];
+  store.setGoals(state.goals);
+  store.deleteCheckins(id);
+  render();
+}
+
+function buildCalendarModal(){
+  const goal = state.calendarGoal;
+  const checkins = state.checkinsMap[goal.id] || {};
+  const cursor = state.calCursor;
+  const year=cursor.getFullYear(), month=cursor.getMonth();
+  const first = new Date(year,month,1);
+  const startOffset = (first.getDay()+6)%7;
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const cells=[];
+  for(let i=0;i<startOffset;i++) cells.push(null);
+  for(let d=1;d<=daysInMonth;d++) cells.push(new Date(year,month,d));
+
+  let done=0, missed=0;
+  const dayCells = cells.map(d=>{
+    if(!d) return `<div></div>`;
+    const k = todayKey(d);
+    const v = checkins[k];
+    const isFuture = d > new Date(new Date().setHours(23,59,59,999));
+    let style = 'color:var(--faint);';
+    if(v===true){ style='background:var(--amber);color:#1A1204;border:none;'; done++; }
+    else if(v===false){ style='background:var(--red-soft);color:var(--red);border:1px solid #E2604F66;'; missed++; }
+    return `<div class="day" style="${style}${isFuture?'opacity:.35;':''}">${d.getDate()}</div>`;
+  }).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className='overlay';
+  overlay.innerHTML = `<div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 class="serif">${escapeHtml(goal.name)}</h2>
+      <button class="icon-btn" id="closeCal">${ICON.x(18)}</button>
+    </div>
+    <div class="cal-head">
+      <button class="icon-btn" id="prevMonth">${ICON.chevL(18)}</button>
+      <div class="month">${MONTHS[month]} ${year}</div>
+      <button class="icon-btn" id="nextMonth">${ICON.chevR(18)}</button>
+    </div>
+    <div class="grid7">${WEEKDAYS.map(w=>`<div class="wd">${w}</div>`).join('')}${dayCells}</div>
+    <div class="legend">
+      <div><span class="dot" style="background:var(--amber);"></span>${done} geschafft</div>
+      <div><span class="dot" style="background:var(--red-soft);border:1px solid #E2604F66;"></span>${missed} verpasst</div>
+    </div>
+  </div>`;
+  overlay.addEventListener('click',(e)=>{ if(e.target===overlay){ state.calendarGoal=null; render(); } });
+  setTimeout(()=>{
+    document.getElementById('closeCal').addEventListener('click', ()=>{ state.calendarGoal=null; render(); });
+    document.getElementById('prevMonth').addEventListener('click', ()=>{ state.calCursor=new Date(year,month-1,1); render(); });
+    document.getElementById('nextMonth').addEventListener('click', ()=>{ state.calCursor=new Date(year,month+1,1); render(); });
+  });
+  return overlay;
+}
+
+function buildCheckinModal(goal){
+  const overlay = document.createElement('div');
+  overlay.className='checkin-overlay';
+  overlay.innerHTML = `<div class="checkin-inner">
+    <div class="eyebrow">Abendcheck</div>
+    <h1 class="serif">Hast du dein Ziel<br>„${escapeHtml(goal.name)}" heute erreicht?</h1>
+    <div class="orb-wrap">
+      <div class="glow"></div>
+      <button class="orb-btn" id="yesBtn" aria-label="Ja, geschafft">${ICON.check(56,'#1A1204')}</button>
+    </div>
+    <div class="orb-label">Ja, geschafft</div>
+    <button class="no-btn" id="noBtn" aria-label="Nicht geschafft">${ICON.x(26,'#E2604F')}</button>
+    <div class="no-label">Nicht geschafft</div>
+  </div>`;
+  setTimeout(()=>{
+    document.getElementById('yesBtn').addEventListener('click', (e)=>{ e.currentTarget.classList.add('pressed'); setTimeout(()=>answerCheckin(goal.id,true),260); });
+    document.getElementById('noBtn').addEventListener('click', (e)=>{ e.currentTarget.classList.add('pressed'); setTimeout(()=>answerCheckin(goal.id,false),220); });
+  });
+  return overlay;
+}
+
+function answerCheckin(goalId, value){
+  const tk = todayKey();
+  answered[`${goalId}:${tk}`]=true;
+  const data = { ...(state.checkinsMap[goalId]||{}), [tk]: value };
+  state.checkinsMap[goalId]=data;
+  store.setCheckins(goalId, data);
+  state.queue = state.queue.filter(id=>id!==goalId);
+  render();
+}
+
+// ---------- reminder scheduling (works while app open / backgrounded, not when fully closed) ----------
+function checkTime(){
+  const hm = nowHM();
+  const tk = todayKey();
+  state.goals.forEach(goal=>{
+    const checkins = state.checkinsMap[goal.id]||{};
+    const already = checkins[tk];
+    const key = `${goal.id}:${tk}`;
+    if(goal.time===hm && already===undefined && !answered[key]){
+      if(!state.queue.includes(goal.id)) state.queue.push(goal.id);
+      // fire a real notification too, useful if tab is backgrounded
+      if(typeof Notification!=='undefined' && Notification.permission==='granted' && document.hidden){
+        try{
+          navigator.serviceWorker?.getRegistration().then(reg=>{
+            if(reg) reg.showNotification('Abendlicht', { body: `Hast du dein Ziel „${goal.name}" heute erreicht?`, icon:'./icon-192.png', badge:'./icon-192.png', tag: key });
+            else new Notification('Abendlicht', { body: `Hast du dein Ziel „${goal.name}" heute erreicht?`, icon:'./icon-192.png' });
+          });
+        }catch(e){}
+      }
+      render();
+    }
+  });
+}
+setInterval(checkTime, 20000);
+
+function requestNotifPermission(){
+  if(typeof Notification==='undefined') return;
+  Notification.requestPermission().then(p=>{ state.notifPermission=p; render(); });
+}
+
+// ---------- service worker registration ----------
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+
+render();
+</script>
+</body>
+</html>
